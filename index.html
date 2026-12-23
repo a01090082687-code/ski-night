@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#EEF3F9">
+<title>스키 뒤풀이 게임판</title>
+<meta name="description" content="폰 하나로 여섯 명이 노는 스키 뒤풀이 게임판. 사회자 없이 화면이 진행합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{ /* 리프트권 한 장: 눈밭 바탕에 남색 잉크, 슬로프 난이도 3색(초록●·파랑■·검정◆)이 팀과 게임 강도를 나타내고 빨강은 누르는 곳에만 */
+  --snow:#EEF3F9;--card:#FFFFFF;--ink:#12213A;--sub:#3A4B66;--line:#C7D3E2;--go:#CF2638;--go-ink:#FFFFFF;--green:#18794E;--blue:#1D5FD1;--red:#C9283A;--ok:#18794E;--no:#6B7A90;
+  --disp:'Black Han Sans','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--body:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--snow:#0D1624;--card:#172338;--ink:#EEF3FA;--sub:#B4C2D6;--line:#2C3D59;--go:#FF5C6C;--go-ink:#1A0508;--green:#4CC38A;--blue:#74A6FF;--red:#FF7A86;--ok:#2F9E6C;--no:#55657D}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--snow);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px 72px}
+.score{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:10px 0;background:var(--snow);border-bottom:1px solid var(--line)}
+.sc{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:2px;background:var(--card);border-radius:12px;border-top:5px solid var(--tc);padding:4px}
+.sc>div{text-align:center;line-height:1.1;min-width:0}
+.sc b{display:block;font-size:13px;color:var(--tc)}
+.sc .num{font-family:var(--disp);font-size:26px;font-variant-numeric:tabular-nums}
+.sc button{width:40px;height:44px;border:0;background:none;font-size:22px;border-radius:8px;cursor:pointer;color:var(--sub)}
+.x2{align-self:center;flex:none;font-family:var(--disp);background:var(--go);color:var(--go-ink);border-radius:10px;padding:6px 8px;font-size:18px}
+.green{--tc:var(--green)}.blue{--tc:var(--blue)}.red{--tc:var(--red)}
+.ticket{position:relative;margin:18px 0 18px;background:var(--card);border-radius:18px;padding:22px 20px 18px;border:1px solid var(--line)}
+.ticket::before{content:"";position:absolute;top:14px;right:18px;width:16px;height:16px;border-radius:50%;background:var(--snow);border:1px solid var(--line)}
+.ticket h1{font-size:clamp(34px,10vw,52px)}
+.ticket p{margin:8px 0 0;color:var(--sub)}
+.stub{display:flex;gap:12px;margin-top:16px;padding-top:14px;border-top:2px dashed var(--line);font-size:14px}
+.stub span{flex:1;font-weight:700}
+.stub small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.sec{margin:26px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sec h2{font-size:24px}
+.sec small{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;gap:8px;align-items:center}
+.prow input{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--snow);color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{height:48px;min-width:48px;padding:0 12px;border:0;background:var(--card);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--snow);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 18px;border-radius:12px;border:2px solid var(--go);background:var(--go);color:var(--go-ink);font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.btn.line{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.wide{width:100%}
+.btn.huge{min-height:76px;font-size:22px}
+.btn.yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.acts .btn{flex:1 1 140px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:48px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.opt[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--snow);font-weight:700}
+.opt.t{border-color:var(--tc);color:var(--tc);font-weight:700}
+.opt.t[aria-pressed="true"]{background:var(--tc);color:var(--card)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.team{border-left:6px solid var(--tc);background:var(--snow);border-radius:10px;padding:10px 12px}
+.team b{color:var(--tc)}
+.games{display:flex;flex-direction:column;gap:8px}
+.game{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
+.game.next{border:2px solid var(--go)}
+.game h3{font-size:21px}
+.game p{margin:2px 0 0;font-size:14px;color:var(--sub)}
+.game .min{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.game .min em{display:block;font-style:normal;color:var(--ok)}
+.mk{display:inline-block;width:20px;height:20px;flex:none;vertical-align:-3px}
+.mk.l1{border-radius:50%;background:var(--green)}
+.mk.l2{background:var(--blue);border-radius:3px}
+.mk.l3{background:var(--ink);transform:rotate(45deg) scale(.8);border-radius:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .mk{width:13px;height:13px;vertical-align:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 2px}
+.back,.showbtn{display:inline-flex;align-items:center;min-height:48px;border:0;background:none;font-weight:700;cursor:pointer;padding:0}
+.showbtn{border:2px solid var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font-size:14px}
+.gh{margin:4px 0 14px}
+.gh h2{font-size:32px}
+.lab{font-size:13px;font-weight:700;margin:14px 0 6px}
+.phone{background:var(--snow);border-radius:10px;padding:10px 12px;font-weight:700;margin-bottom:12px}
+.phone span{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+ol.steps{margin:0;padding-left:24px}
+ol.steps li{margin:8px 0;padding-left:4px}
+ol.steps li::marker{font-family:var(--disp);color:var(--go);font-size:20px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 16px;text-align:center;border-top:8px solid var(--tc,var(--ink))}
+.stage.fok{background:var(--ok);color:#fff}.stage.fno{background:var(--no);color:#fff}
+.stage.fok .who,.stage.fno .who{color:#fff}
+.stage .who{font-weight:700;color:var(--tc,var(--ink))}
+.big{font-family:var(--disp);font-size:clamp(44px,15vw,96px);line-height:1.1;margin:14px 0;word-break:keep-all;overflow-wrap:anywhere}
+.big.cho{letter-spacing:.12em}
+.mid{font-family:var(--disp);font-size:clamp(26px,8vw,44px);line-height:1.2;word-break:keep-all}
+.vs{font-family:var(--disp);color:var(--go);font-size:22px;margin:8px 0}
+.timer{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.timer b{font-family:var(--disp);font-size:36px;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.bar{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--go);width:100%;transition:width .25s linear}
+.note{font-size:14px;color:var(--sub);margin:10px 0 0}
+.stage.fok .note,.stage.fno .note{color:#fff}
+.hint{display:inline-block;margin-top:4px;padding:6px 12px;border-radius:8px;background:var(--snow);color:var(--ink);font-weight:700}
+.tally{display:flex;flex-direction:column;gap:6px;margin-top:14px;text-align:left}
+.tally div{display:grid;grid-template-columns:5.5em 1fr 2ch;gap:8px;align-items:center;font-size:15px}
+.tally i{display:block;height:12px;border-radius:6px;background:var(--blue);min-width:2px}
+.tally .top1 i{background:var(--go)}
+.tally .top1 span:first-child{font-weight:700}
+.pens{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pen{min-width:0;padding:12px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);text-align:center;font-weight:500;font-size:15px;word-break:keep-all}
+.pen.on{border-color:var(--go);background:var(--go);color:var(--go-ink);font-weight:700}
+.rank{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.rank div{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;gap:10px;background:var(--snow);border-left:6px solid var(--tc);border-radius:10px;padding:10px 12px;text-align:left}
+.rank b{font-family:var(--disp);font-size:24px}
+.rank .num{font-family:var(--disp);font-size:26px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--snow);border-radius:999px;padding:8px 8px 8px 18px;font-weight:700;white-space:nowrap}
+.toast button{min-height:40px;border-radius:999px;border:0;background:var(--snow);color:var(--ink);padding:0 14px;font-weight:700;cursor:pointer}
+#ytbox{margin-top:12px;border-radius:14px;overflow:hidden;background:#000}
+#ytbox iframe{display:block;width:100%;height:220px}
+.x{display:none}
+/* 가로 전체 화면: 세로로 든 폰에서도 내용만 90도 돌려 꽉 채운다 */
+body.show{overflow:hidden}
+body.show .sw{position:fixed;z-index:20;top:0;left:0;width:100vw;height:100vh;height:100dvh;background:var(--snow);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:56px 22px 14px;overflow:auto}
+@media (orientation:portrait){body.show .sw{top:50%;left:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+body.show .sw .x{display:inline-flex;position:absolute;top:8px;right:10px;min-height:40px;align-items:center;border:2px solid var(--ink);border-radius:999px;background:var(--card);padding:0 12px;font-size:13px;font-weight:700;cursor:pointer;z-index:2}
+body.show .sw .stage{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 16px}
+body.show .sw .big{font-size:clamp(48px,11vmax,150px);margin:6px 0}
+body.show .sw .mid{font-size:clamp(28px,6vmax,72px)}
+body.show .sw .acts{margin-top:0;flex-wrap:nowrap}
+body.show .sw .lab{margin:0}
+body.show .toast{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="app">
+    <header class="ticket">
+      <h1>스키 뒤풀이<br>게임판</h1>
+      <p>폰 하나를 돌려가며 합니다. 문제와 진행은 화면이 맡으니 사회자가 따로 필요 없습니다.</p>
+    </header>
+  </div>
+  <div id="ytbox" hidden><div id="yt"></div></div>
+</div>
+<script src="songs.js"></script>
+<script>
+/* ---------- 문제 묶음 ---------- */
+const BAL=[
+ ['평생 스키만 타기','평생 보드만 타기'],['평생 여름','평생 겨울'],['평생 라면 금지','평생 치킨 금지'],
+ ['월 500 받고 주 6일 근무','월 300 받고 주 4일 근무'],['10년 전으로 돌아가기','지금 10억 받기'],['분 단위 계획 여행','무계획 즉흥 여행'],
+ ['숙소는 최고, 음식은 별로','음식은 최고, 숙소는 별로'],['민트초코만 평생','파인애플 피자만 평생'],['4시간 자고 연봉 2배','9시간 자고 지금 연봉'],
+ ['리프트에서 폰 떨어뜨리기','슬로프에서 바지 찢어지기'],['과거를 보는 능력','미래를 보는 능력'],['아침형 인간','올빼미'],
+ ['탕수육 부먹','탕수육 찍먹'],['1년간 배달음식 금지','1년간 카페 금지'],['답장 3초 만에 하는 친구','답장 하루 뒤에 하는 친구'],
+ ['평생 찬물 샤워','평생 미지근한 맥주'],['말 못 하는 하루','폰 못 보는 일주일'],['깻잎 떼어 주기 괜찮다','깻잎 떼어 주기 안 된다']
+];
+const TELE=['겨울 하면 떠오르는 음식','라면 하면 떠오르는 이름','스키장에서 꼭 먹는 것','편의점에서 꼭 사는 것','삼겹살에 곁들이는 것','빨간색 과일','아이스크림 이름 하나','크리스마스 하면 떠오르는 것','놀이공원 놀이기구','술안주 하면 떠오르는 것','찌개 종류 하나','피자 토핑 하나','국민 간식 하나','여름 휴가지 하나','우리나라 관광지 하나','무지개 색 하나','사계절 중 하나','1부터 5까지 숫자 하나','반려동물 하면 떠오르는 동물','아침에 눈 뜨고 제일 먼저 하는 일','과자 이름 하나','국물 요리 하나'];
+const CHOSETS={
+ '음식':['떡볶이','김치찌개','된장찌개','삼겹살','닭갈비','부대찌개','순대국밥','짜장면','탕수육','마라탕','감자탕','비빔밥','제육볶음','닭발','곱창전골','칼국수','어묵탕','군고구마','붕어빵','호떡','계란말이','김치볶음밥','냉면','족발','보쌈','치즈돈가스','쌀국수','떡국','수제비','육개장'],
+ '과자·라면':['새우깡','꼬북칩','허니버터칩','포카칩','초코파이','빼빼로','홈런볼','오징어땅콩','바나나킥','맛동산','신라면','진라면','불닭볶음면','짜파게티','너구리','안성탕면','육개장 사발면','바나나맛 우유','메로나','붕어싸만코','월드콘','죠스바','칙촉','꼬깔콘','양파링'],
+ '영화·드라마':['기생충','극한직업','범죄도시','명량','신과함께','부산행','베테랑','도둑들','써니','건축학개론','올드보이','타짜','괴물','해운대','국제시장','암살','오징어 게임','도깨비','응답하라 1988','이태원 클라쓰','더 글로리','사랑의 불시착','별에서 온 그대','시크릿 가든','미생','슬기로운 의사생활','이상한 변호사 우영우','겨울왕국','어벤져스','타이타닉','해리 포터','아바타','인터스텔라','라라랜드'],
+ '노래 제목':null
+};
+const SONGS=[
+ ['보고 싶다',2002,'김범수'],['어머나',2004,'장윤정'],['눈의 꽃',2004,'박효신'],['거짓말',2007,'빅뱅'],['텔미',2007,'원더걸스'],['총 맞은 것처럼',2008,'백지영'],
+ ['죽일 놈',2009,'다이나믹 듀오'],['미스터',2009,'카라'],['쏘리 쏘리',2009,'슈퍼주니어'],['링딩동',2009,'샤이니'],['좋은 날',2010,'아이유'],['내가 제일 잘 나가',2011,'2NE1'],
+ ['강남스타일',2012,'싸이'],['벚꽃 엔딩',2012,'버스커 버스커'],['으르렁',2013,'엑소'],['썸',2014,'소유·정기고'],['위아래',2014,'EXID'],['치어 업',2016,'트와이스'],
+ ['피 땀 눈물',2016,'방탄소년단'],['봄날',2017,'방탄소년단'],['밤편지',2017,'아이유'],['첫눈처럼 너에게 가겠다',2017,'에일리'],['롤린',2017,'브레이브걸스'],['뚜두뚜두',2018,'블랙핑크'],
+ ['사랑을 했다',2018,'아이콘'],['아무노래',2020,'지코'],['다이너마이트',2020,'방탄소년단'],['신호등',2021,'이무진'],['러브 다이브',2022,'아이브'],['하입보이',2022,'뉴진스'],
+ ['사건의 지평선',2022,'윤하'],['퀸카',2023,'(여자)아이들'],['밤양갱',2024,'비비'],['아파트',2024,'로제·브루노 마스'],['슈퍼노바',2024,'에스파']
+];
+const ACTSETS={
+ '동물':['펭귄','캥거루','고릴라','기린','코끼리','나무늘보','문어','닭','토끼','악어','독수리','원숭이','꽃게','뱀','북극곰','미어캣','개구리','고양이','낙타','홍학','두더지','다람쥐'],
+ '직업':['소방관','미용사','요리사','택배 기사','치과 의사','교통경찰','아나운서','바리스타','헬스 트레이너','사진작가','지휘자','마술사','농부','스키 강사','수영 선수','택시 기사','화가','간호사','판사','유튜버','기상캐스터','디제이'],
+ '운동·겨울':['스키','스노보드','눈싸움','눈사람 만들기','썰매','컬링','피겨 스케이팅','리프트 타기','볼링','양궁','역도','탁구','골프','권투','줄넘기','요가','서핑','암벽 등반','배드민턴','씨름','태권도','스키 타다 넘어지기'],
+ '일상':['양치질','라면 끓이기','셀카 찍기','지각해서 뛰기','머리 감기','운전하기','화장하기','면도하기','삼겹살 굽기','지하철에서 졸기','택배 뜯기','매운 음식 먹기','노래방에서 고음 지르기','모기 잡기','김장하기','빨래 널기','이불 개기','엘리베이터 기다리기','알람 끄기','뜨거운 고구마 먹기']
+};
+const LIARSETS={
+ '음식':['치킨','피자','삼겹살','라면','떡볶이','초밥','햄버거','짜장면','김밥','냉면'],
+ '장소':['스키장','찜질방','노래방','편의점','공항','놀이공원','영화관','헬스장','병원','도서관'],
+ '동물':['강아지','고양이','펭귄','사자','돼지','토끼','기린','코끼리','곰','닭'],
+ '직업':['의사','경찰','요리사','가수','선생님','소방관','버스 기사','유튜버','군인','농부'],
+ '겨울':['눈사람','붕어빵','스키','크리스마스','군고구마','목도리','썰매','귤','핫팩','롱패딩']
+};
+const AWARDS=[
+ ['오늘의 꽈당왕','제일 많이, 제일 화려하게 넘어진 사람'],
+ ['폼은 국가대표상','실력과 상관없이 자세만큼은 선수였던 사람'],
+ ['리프트 수다왕','리프트에서 한순간도 조용하지 않았던 사람'],
+ ['오늘의 훈수왕','본인도 넘어지면서 제일 많이 가르친 사람'],
+ ['내일 근육통 예약상','내일 아침 제일 못 일어날 것 같은 사람'],
+ ['오늘의 MVP','같이 있어서 제일 든든했던 사람']
+];
+const PENS=['내일 아침 라면 끓이기','설거지 담당','편의점 다녀오기','분리수거 담당','건배사 하기','다음 판 안주 차리기','숙소 정리 대장','아이스크림 쏘기','단체 사진 담당','돌아가는 길 조수석 디제이','성대모사 하나','오늘의 흑역사 하나 공개'];
+const GAMES=[
+ {id:'tele',lv:1,t:'텔레파시',d:'같은 팀끼리 동시에 외쳐 답 맞추기. 몸풀기용',m:'15분'},
+ {id:'liar',lv:1,t:'라이어 게임',d:'한 명만 제시어를 모른다. 누구일까',m:'20분'},
+ {id:'cho',lv:2,t:'초성 퀴즈',d:'초성만 보고 먼저 외치는 사람이 이긴다',m:'15분'},
+ {id:'song',lv:2,t:'노래 듣고 맞히기',d:'진짜 노래가 15초 나온다. 제목을 먼저 외치기',m:'15분'},
+ {id:'act',lv:3,t:'몸으로 말해요 · 이마 퀴즈',d:'60초 동안 몸으로, 또는 폰을 이마에 대고',m:'20분'},
+ {id:'award',lv:1,t:'오늘의 스키 시상식',d:'익명 투표로 꽈당왕과 MVP 뽑기',m:'10분'},
+ {id:'end',lv:2,t:'최종 결과와 벌칙',d:'순위 발표, 꼴찌 팀은 벌칙 룰렛',m:'5분'}
+];
+const INTRO={
+ tele:{phone:'폰은 상대 팀이 들고 판정합니다',steps:['도전 팀이 화면의 질문을 봅니다. 서로 상의하면 안 됩니다','셋을 세면 동시에 답을 외칩니다. 둘 중 하나를 고르는 문제는 손을 듭니다','답이 같으면 점수. 한 팀이 다섯 문제씩 합니다'],prac:true},
+ liar:{phone:'폰을 한 명씩 돌려 봅니다',sub:'TV에 화면을 띄우고 있다면 이 게임 동안은 꺼 주세요',steps:['한 명씩 폰을 받아 제시어를 봅니다. 딱 한 명에게는 ‘라이어’라고만 나옵니다','돌아가며 제시어를 한 마디씩 설명합니다. 라이어는 아는 척합니다','두 바퀴 뒤 셋에 라이어를 지목합니다. 잡혀도 라이어가 제시어를 맞히면 라이어 승'],prac:false},
+ cho:{phone:'폰은 모두 보이게 세워 두거나 TV에 띄웁니다',sub:'‘가로 전체 화면’을 누르면 글자가 크게 나옵니다',steps:['화면에 초성이 뜹니다. 예를 들어 ㄸㅂㅇ은 떡볶이','아는 사람이 먼저 외칩니다. 틀리면 그 팀은 그 문제에서 빠집니다','‘정답 보기’를 누르고 맞힌 팀을 누르면 1점. 다섯 번째마다 황금 문제는 2점'],prac:true},
+ song:{phone:'곡마다 디제이 한 명이 폰을 잡습니다',sub:'디제이는 화면에서 제목을 볼 수 있어 그 곡은 맞히지 않습니다',steps:['디제이가 ‘노래 틀기’를 누르고 폰을 바로 엎어 놓습니다','노래가 15초 나옵니다. 제목을 먼저 외친 사람이 맞힙니다','디제이가 폰을 뒤집어 정답을 확인하고 맞힌 팀을 누릅니다. 다음 곡은 옆 사람이 디제이'],prac:false},
+ act:{phone:'몸으로 말해요는 연기자가, 이마 퀴즈는 맞히는 사람이 폰을 듭니다',steps:['몸으로 말해요: 연기자만 화면을 보고 말 없이 몸으로 설명합니다. 맞히면 연기자가 ‘정답’을 누릅니다','이마 퀴즈: 맞히는 사람이 폰을 가로로 이마에 대고, 팀원들이 말로 설명합니다. 제시어를 그대로 말하면 반칙','이마 퀴즈는 맞히면 고개를 숙이고, 모르면 뒤로 젖힙니다. 60초 동안 맞힌 개수가 점수'],prac:true},
+ award:{phone:'폰을 한 명씩 돌려 몰래 투표합니다',sub:'TV에 화면을 띄우고 있다면 투표 동안은 꺼 주세요',steps:['한 명씩 폰을 받아 상 여섯 개의 주인공을 고릅니다','자기 자신은 뽑을 수 없습니다','다 끝나면 상을 하나씩 발표합니다'],prac:false}
+};
+const TDEF=[{name:'그린',c:'green'},{name:'블루',c:'blue'},{name:'레드',c:'red'}];
+const YTID=window.YTID||[];
+const SONG_START=60, LISTEN=15;
+
+/* ---------- 상태 ---------- */
+const KEY='ski-night-v2';
+let S={players:[{n:'',g:'M'},{n:'',g:'M'},{n:'',g:'M'},{n:'',g:'F'},{n:'',g:'F'},{n:'',g:'F'}],teamCount:2,teams:null,scores:[],edit:true,done:{},dbl:false,mute:false};
+let V='home', G={}, tok=0, U=null, SHOW=false;
+const app=document.getElementById('app');
+const CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=s=>[...s].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CH[Math.floor(k/588)]:c}).join('');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pname=i=>esc((S.players[i].n||'').trim()||(i+1)+'번');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mk=l=>`<span class="mk l${l}" aria-hidden="true"></span>`;
+const members=t=>S.teams[t].members.map(pname).join(', ');
+const teamOf=p=>S.teams?S.teams.findIndex(t=>t.members.includes(p)):-1;
+
+/* ---------- 소리와 진동 ---------- */
+let AC=null;
+function beep(f,d,type,v,when){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(when||0);o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const sfx={
+ ok(){beep(880,.1);beep(1320,.2,'sine',.15,.1);buzz(60)},
+ no(){beep(220,.18,'triangle',.18);buzz([40,40,40])},
+ tick(){beep(1000,.05,'square',.05)},
+ cnt(){beep(660,.12)},
+ go(){beep(1320,.35)},
+ end(){beep(300,.25,'sawtooth',.1);beep(200,.5,'sawtooth',.1,.25);buzz(400)},
+ fan(){[523,659,784,1047].forEach((f,i)=>beep(f,.24,'triangle',.14,i*.13))}
+};
+let wake=null;
+const keepAwake=()=>{try{if(!wake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>{wake=null})}).catch(()=>{})}catch(e){}};
+
+/* ---------- 점수 ---------- */
+function addScore(t,n){const v=n*(S.dbl?2:1);S.scores[t]+=v;U={t,v,at:Date.now()};G.played=true;save()}
+function drawTeams(){
+  const n=S.teamCount, idx=S.players.map((_,i)=>i);
+  const order=[...shuffle(idx.filter(i=>S.players[i].g==='M')),...shuffle(idx.filter(i=>S.players[i].g==='F'))];
+  const defs=n===2?[TDEF[1],TDEF[2]]:TDEF, off=Math.floor(Math.random()*n);
+  S.teams=defs.map(d=>({name:d.name,c:d.c,members:[]}));
+  order.forEach((p,k)=>S.teams[(k+off)%n].members.push(p));
+  S.scores=S.teams.map(()=>0);S.edit=false;S.done={};S.dbl=false;save();
+}
+function setShow(on){
+  SHOW=on;document.body.classList.toggle('show',on);
+  try{if(on){const el=document.documentElement;const p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.then)p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}
+      else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+}
+function go(v){if(G.played&&V!=='home')S.done[V]=true;tok++;ytStop();setShow(false);V=v;G={};save();init[v]&&init[v]();render();window.scrollTo(0,0)}
+
+/* ---------- 화면 조각 ---------- */
+function scoreHTML(){
+  if(!S.teams) return '';
+  return `<div class="score" aria-label="점수판">${S.teams.map((t,i)=>`<div class="sc ${t.c}"><button data-a="pt" data-t="${i}" data-d="-1" aria-label="${t.name} 팀 1점 빼기">−</button><div><b>${t.name}</b><span class="num">${S.scores[i]}</span></div><button data-a="pt" data-t="${i}" data-d="1" aria-label="${t.name} 팀 1점 더하기">+</button></div>`).join('')}${S.dbl?'<span class="x2">2배</span>':''}</div>`;
+}
+function toastHTML(){if(!U||Date.now()-U.at>6000||!S.teams)return '';return `<div class="toast">${S.teams[U.t].name} 팀 +${U.v}점<button data-a="undo">되돌리기</button></div>`}
+const head=id=>{const g=GAMES.find(x=>x.id===id);return `<div class="top"><button class="back" data-a="go" data-v="home">← 게임 목록</button>${id==='end'||id==='award'||id==='liar'?'':`<button class="showbtn" data-a="show">가로 전체 화면</button>`}</div><div class="gh"><h2>${mk(g.lv)} ${g.t}</h2></div>`};
+const sw=html=>`<div class="sw"><button class="x" data-a="show">세로 화면으로</button>${html}</div>`;
+const teamOpts=(sel,a)=>`<div class="opts">${S.teams.map((t,i)=>`<button class="opt t ${t.c}" data-a="${a}" data-t="${i}" aria-pressed="${sel===i}">${t.name} 팀</button>`).join('')}</div>`;
+const needTeams=()=>`<div class="card"><p style="margin:0 0 12px">이 게임은 팀 대항입니다. 먼저 팀을 뽑아 주세요.</p><button class="btn wide" data-a="go" data-v="home">팀 뽑으러 가기</button></div>`;
+const whoWon=(a,label)=>S.teams?`<div class="lab">${label||'누가 맞혔나요? 누르면 점수를 더하고 다음으로 갑니다.'}</div><div class="opts">${S.teams.map((t,i)=>`<button class="opt t ${t.c}" data-a="${a}" data-t="${i}">${t.name} 팀</button>`).join('')}<button class="opt" data-a="${a}" data-t="-1">아무도 못 맞힘</button></div>`:`<div class="acts"><button class="btn wide" data-a="${a}" data-t="-1">다음 문제</button></div>`;
+function introHTML(id){const I=INTRO[id];
+  return head(id)+`<div class="card"><div class="phone">${I.phone}${I.sub?`<span>${I.sub}</span>`:''}</div><ol class="steps">${I.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+  ${G.note?`<p class="note"><b>${G.note}</b></p>`:''}
+  <div class="acts">${I.prac?`<button class="btn line" data-a="begin" data-p="1">점수 없이 연습 한 번</button>`:''}<button class="btn" data-a="begin" data-p="0">시작</button></div></div>`}
+
+const view={}, init={}, act={}, begin={};
+['tele','liar','cho','song','act','award'].forEach(id=>{init[id]=()=>{G.phase='intro'}});
+act.begin=d=>{keepAwake();const note=G.note;G={prac:d.p==='1'};begin[V]();render()};
+const backToIntro=msg=>{setShow(false);G={phase:'intro',note:msg,played:G.played};render()};
+
+/* ---------- 홈 ---------- */
+view.home=()=>{
+  const setup=S.edit||!S.teams, nextId=(GAMES.find(g=>!S.done[g.id])||{}).id;
+  let last='';
+  if(S.teams){const min=Math.min(...S.scores);last=S.teams.filter((_,i)=>S.scores[i]===min).map(t=>t.name+' 팀').join(', ')}
+  return `<header class="ticket">
+    <h1>스키 뒤풀이<br>게임판</h1>
+    <p>폰 하나를 돌려가며 합니다. 문제와 진행은 화면이 맡으니 사회자가 따로 필요 없습니다.</p>
+    <div class="stub"><span>6명<small>남 3 · 여 3</small></span><span>7코스<small>위에서부터 차례로</small></span><span>약 2시간<small>골라서 해도 됩니다</small></span></div>
+  </header>
+  <div class="sec"><h2>참가자와 팀</h2>${setup?'':'<small>점수는 맨 위 점수판에서 고칩니다</small>'}</div>
+  ${setup?`<div class="card">
+    <div class="rows">${S.players.map((p,i)=>`<div class="prow"><input id="p${i}" data-i="${i}" maxlength="8" placeholder="${i+1}번 이름" value="${esc(p.n)}" aria-label="${i+1}번 참가자 이름"><div class="seg"><button data-a="g" data-i="${i}" data-g="M" aria-pressed="${p.g==='M'}">남</button><button data-a="g" data-i="${i}" data-g="F" aria-pressed="${p.g==='F'}">여</button></div></div>`).join('')}</div>
+    <div class="lab">팀 나누기</div>
+    <div class="opts"><button class="opt" data-a="tc" data-n="2" aria-pressed="${S.teamCount===2}">3명씩 두 팀</button><button class="opt" data-a="tc" data-n="3" aria-pressed="${S.teamCount===3}">2명씩 세 팀</button></div>
+    <div class="acts"><button class="btn wide huge" data-a="draw">남녀 섞어서 팀 뽑기</button></div>
+  </div>`:`<div class="card">
+    <div class="teams">${S.teams.map((t,i)=>`<div class="team ${t.c}"><b>${t.name} 팀</b><br>${members(i)}</div>`).join('')}</div>
+    <div class="acts"><button class="btn line" data-a="draw">팀 다시 뽑기</button><button class="btn line" data-a="edit">이름 고치기</button></div>
+  </div>`}
+  <div class="sec"><h2>게임</h2><small>빨간 테두리가 다음 차례</small></div>
+  <p class="legend"><span>${mk(1)} 앉아서</span><span>${mk(2)} 조금 시끄럽게</span><span>${mk(3)} 일어나서</span></p>
+  <div class="games">${GAMES.map(g=>`<button class="game ${g.id===nextId?'next':''}" data-a="go" data-v="${g.id}">${mk(g.lv)}<span><h3>${g.t}</h3><p>${g.d}</p></span><span class="min">${g.m}${S.done[g.id]?'<em>완료</em>':''}</span></button>`).join('')}</div>
+  ${S.teams?`<div class="sec"><h2>역전 라운드</h2><small>${S.dbl?'지금 모든 점수 2배':'막판에 한 번'}</small></div>
+  <div class="card"><p style="margin:0">지금 꼴찌인 <b>${last}</b>이 게임 하나를 고릅니다. 켜 두는 동안 얻는 점수는 모두 2배입니다.</p><div class="acts"><button class="btn ${S.dbl?'':'line'} wide" data-a="dbl">${S.dbl?'역전 라운드 끄기':'역전 라운드 켜기'}</button></div></div>`:''}
+  <div class="acts" style="margin-top:22px"><button class="btn line" data-a="mute">${S.mute?'효과음 켜기':'효과음 끄기'}</button>${S.teams?`<button class="btn line" data-a="zero">점수와 완료 표시 지우기</button>`:''}</div>`;
+};
+act.g=d=>{S.players[+d.i].g=d.g;save();render()};
+act.tc=d=>{S.teamCount=+d.n;save();render()};
+act.draw=()=>{drawTeams();sfx.fan();render()};
+act.edit=()=>{S.edit=true;render()};
+act.zero=()=>{S.scores=S.teams.map(()=>0);S.done={};S.dbl=false;U=null;save();render()};
+act.dbl=()=>{S.dbl=!S.dbl;save();if(S.dbl)sfx.fan();render()};
+act.mute=()=>{S.mute=!S.mute;save();if(!S.mute)sfx.ok();render()};
+act.pt=d=>{S.scores[+d.t]+=+d.d;U=null;save();render()};
+act.undo=()=>{if(U){S.scores[U.t]-=U.v;U=null;save();render()}};
+act.go=d=>go(d.v);
+act.show=()=>{setShow(!SHOW);render()};
+
+/* ---------- 텔레파시 ---------- */
+begin.tele=()=>{G.deck=shuffle([...TELE.map(q=>({q})),...BAL.map(b=>({ab:b}))]);G.i=0;G.team=0;G.max=G.prac?1:5;
+  if(G.prac){G.phase='q';G.round=1;G.hit=0}else G.phase='pick'};
+view.tele=()=>{
+  if(G.phase==='intro') return introHTML('tele');
+  const h=head('tele');
+  if(!S.teams&&!G.prac) return h+needTeams();
+  const t=S.teams?S.teams[G.team]:{name:'연습',c:''}, three=S.teams&&t.members&&t.members.length>=3;
+  if(G.phase==='pick') return h+sw(`<div class="card"><div class="lab" style="margin-top:0">도전할 팀</div>${teamOpts(G.team,'teleTeam')}<p class="note">폰은 다른 팀이 들어 주세요.</p><div class="acts"><button class="btn wide huge" data-a="teleStart">${t.name} 팀 시작</button></div></div>`);
+  if(G.phase==='done') return h+sw(`<div class="stage ${t.c}"><div class="who">${t.name} 팀 결과</div><div class="big">${G.hit}점</div><p class="note">점수판에 이미 더했습니다.</p></div><div class="acts"><button class="btn wide" data-a="teleNextTeam">다음 팀 차례</button></div>`);
+  const q=G.deck[G.i%G.deck.length];
+  const body=q.ab?`<div class="mid" style="margin-top:12px">${esc(q.ab[0])}</div><div class="vs">왼손 VS 오른손</div><div class="mid">${esc(q.ab[1])}</div>`:`<div class="mid" style="margin:16px 0">${esc(q.q)}</div>`;
+  return h+sw(`<div class="stage ${t.c}"><div class="who">${G.prac?'연습 문제':`${t.name} 팀 · ${members(G.team)} · ${G.round} / ${G.max}`}</div>
+    ${G.phase==='count'?`<div class="big" id="cn">3</div>`:body}
+    ${G.phase==='q'?`<p class="note">${q.ab?'말하지 말고 속으로 고르세요. 셋에 앞쪽이면 왼손, 뒤쪽이면 오른손.':'말하지 말고 속으로 답을 정하세요. 셋에 동시에 외칩니다.'}</p>`:''}
+  </div>
+  <div class="acts">${G.phase==='q'?`<button class="btn huge wide" data-a="teleCount">셋 세기 시작</button>`:''}
+  ${G.phase==='judge'?(three?`<button class="btn yes" data-a="teleJudge" data-n="2">셋 다 같다 +2점</button><button class="btn" data-a="teleJudge" data-n="1">둘만 같다 +1점</button><button class="btn line" data-a="teleJudge" data-n="0">다 다르다</button>`:`<button class="btn yes huge" data-a="teleJudge" data-n="1">통했다 +1점</button><button class="btn line huge" data-a="teleJudge" data-n="0">안 통했다</button>`):''}</div>`);
+};
+act.teleTeam=d=>{G.team=+d.t;render()};
+act.teleStart=()=>{G.phase='q';G.round=1;G.hit=0;render()};
+act.teleCount=()=>{G.phase='count';render();const my=tok,seq=['3','2','1','지금!'];let k=0;
+  const step=()=>{if(my!==tok)return;const e=document.getElementById('cn');if(e)e.textContent=seq[k];k<3?sfx.cnt():sfx.go();k++;if(k<seq.length)setTimeout(step,800);else setTimeout(()=>{if(my!==tok)return;G.phase='judge';render()},1100)};step()};
+act.teleJudge=d=>{const n=+d.n;if(n>0)sfx.ok();else sfx.no();
+  if(G.prac)return backToIntro('연습 끝. 이제 진짜로 해 보세요.');
+  if(n>0){G.hit+=n*(S.dbl?2:1);addScore(G.team,n)}G.played=true;G.i++;if(G.round>=G.max){G.phase='done';sfx.fan()}else{G.round++;G.phase='q'}render()};
+act.teleNextTeam=()=>{G.team=(G.team+1)%S.teams.length;G.phase='pick';render()};
+
+/* ---------- 초성 퀴즈 ---------- */
+begin.cho=()=>{G.cat='음식';if(G.prac)choStart('음식');else G.phase='pick'};
+function choStart(cat){G.cat=cat;G.song=cat==='노래 제목';G.deck=shuffle(G.song?SONGS:CHOSETS[cat]);G.i=0;G.phase='q';G.hint=false}
+view.cho=()=>{
+  if(G.phase==='intro') return introHTML('cho');
+  const h=head('cho');
+  if(G.phase==='pick') return h+sw(`<div class="card"><div class="lab" style="margin-top:0">주제</div><div class="opts">${Object.keys(CHOSETS).map(c=>`<button class="opt" data-a="choCat" data-c="${c}" aria-pressed="${G.cat===c}">${c}</button>`).join('')}</div><div class="acts"><button class="btn wide huge" data-a="choGo">${G.cat} 문제 시작</button></div></div>`);
+  const it=G.deck[G.i%G.deck.length], ans=G.song?it[0]:it;
+  const hint=G.song?`${it[2]}의 노래`:`첫 글자는 ‘${[...ans][0]}’`, gold=!G.prac&&G.i%5===4;
+  if(G.phase==='q') return h+sw(`<div class="stage"><div class="who">${G.prac?'연습 문제 · ':''}${G.song?it[1]+'년 발표곡':G.cat} · ${G.i+1}번${gold?' · 황금 문제 2점':''}</div><div class="big cho">${esc(cho(ans))}</div>${G.hint?`<div><span class="hint">${esc(hint)}</span></div>`:''}</div>
+    <div class="acts">${G.hint?'':`<button class="btn line" data-a="choHint">힌트 보기</button>`}<button class="btn" data-a="choShow">정답 보기</button></div>`);
+  return h+sw(`<div class="stage"><div class="who">정답</div><div class="big">${esc(ans)}</div>${G.song?`<div><span class="hint">${esc(it[2])} · ${it[1]}년</span></div>`:''}</div>
+    ${G.prac?`<div class="acts"><button class="btn wide" data-a="choWin" data-t="-1">연습 끝내기</button></div>`:whoWon('choWin')}`);
+};
+act.choCat=d=>{G.cat=d.c;render()};
+act.choGo=()=>{choStart(G.cat);render()};
+act.choHint=()=>{G.hint=true;sfx.cnt();render()};
+act.choShow=()=>{G.phase='a';sfx.go();render()};
+act.choWin=d=>{if(G.prac)return backToIntro('연습 끝. 이제 진짜로 해 보세요.');
+  if(+d.t>=0){addScore(+d.t,G.i%5===4?2:1);sfx.ok()}G.played=true;G.i++;G.phase='q';G.hint=false;render()};
+
+/* ---------- 노래 듣고 맞히기 (유튜브 플레이어) ---------- */
+let ytP=null, ytApi=false, ytAsk=false, ytMade=false;
+window.onYouTubeIframeAPIReady=()=>{ytApi=true;if(V==='song')render()};
+function ytLoad(){if(ytAsk)return;ytAsk=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{G.ytErr=true;if(V==='song')render()};document.head.appendChild(s)}
+function ytBox(on){const b=document.getElementById('ytbox');if(b)b.hidden=!on}
+function ytStop(){try{ytP&&ytP.pauseVideo&&ytP.pauseVideo()}catch(e){}ytBox(false)}
+function ytPlay(id){ytBox(true);
+  if(ytMade&&ytP&&ytP.loadVideoById){ytP.loadVideoById({videoId:id,startSeconds:SONG_START})}
+  else{ytMade=true;ytP=new YT.Player('yt',{width:'100%',height:'220',videoId:id,playerVars:{start:SONG_START,playsinline:1,rel:0},events:{
+    onReady:e=>{try{e.target.playVideo()}catch(x){}},
+    onStateChange:e=>{if(V!=='song')return;if(e.data===1&&G.phase==='load'){G.phase='play';listen(LISTEN);render()}},
+    onError:()=>{if(V==='song'&&(G.phase==='load'||G.phase==='play')){G.skip=(G.skip||0)+1;G.k++;G.phase='ready';G.msg='이 곡은 재생이 막혀 있어 다음 곡으로 넘어갔습니다.';ytStop();render()}}}})}}
+function listen(sec){G.left=sec;const my=tok;const iv=setInterval(()=>{if(my!==tok||G.phase!=='play'){clearInterval(iv);return}
+  G.left--;const e=document.getElementById('tm');if(e)e.textContent=G.left;if(G.left<=3&&G.left>0)sfx.tick();
+  if(G.left<=0){clearInterval(iv);try{ytP.pauseVideo()}catch(x){}G.phase='paused';render()}},1000)}
+begin.song=()=>{G.order=shuffle(SONGS.map((_,i)=>i).filter(i=>YTID[i]));G.k=0;G.dj=Math.floor(Math.random()*S.players.length);G.phase='ready';ytLoad()};
+view.song=()=>{
+  if(G.phase==='intro') return introHTML('song');
+  const h=head('song');
+  if(!G.order.length||G.ytErr) return h+`<div class="card"><p style="margin:0 0 12px">${G.ytErr?'유튜브에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.':'재생할 수 있는 곡 목록이 없습니다.'} 초성 퀴즈의 ‘노래 제목’ 주제로 대신할 수 있습니다.</p><button class="btn wide" data-a="go" data-v="cho">초성 퀴즈로 가기</button></div>`;
+  if(G.k>=G.order.length) return h+`<div class="card"><p style="margin:0 0 12px">준비한 ${G.order.length}곡을 모두 들었습니다.</p><button class="btn wide" data-a="go" data-v="home">게임 목록</button></div>`;
+  const it=SONGS[G.order[G.k]], dj=pname(G.dj);
+  if(G.phase==='ready') return h+sw(`<div class="stage"><div class="who">${G.k+1}번째 곡${G.k%5===4?' · 황금 문제 2점':''} · 디제이 ${dj}</div><div class="mid" style="margin:14px 0">${dj} 님이 폰을 잡으세요</div>
+    <p class="note">${G.msg?G.msg+' ':''}‘노래 틀기’를 누르고 바로 폰을 엎어 놓습니다. 디제이는 이번 곡을 맞히지 않습니다.</p></div>
+    <div class="acts"><button class="btn huge wide" data-a="songPlay" ${ytApi?'':'disabled'}>${ytApi?'노래 틀기':'유튜브 불러오는 중'}</button></div>`);
+  if(G.phase==='load') return h+`<div class="stage"><div class="who">디제이 ${dj}</div><div class="mid" style="margin:14px 0">폰을 엎어 놓으세요</div><p class="note">몇 초 안에 소리가 안 나면 아래 영상의 재생 버튼을 직접 눌러 주세요.</p></div><div class="acts"><button class="btn line" data-a="songSkip">다른 곡으로</button></div>`;
+  if(G.phase==='play') return h+`<div class="timer"><b id="tm">${G.left}</b><div class="lab" style="margin:0">초 남음 · 폰은 엎어 둔 채로</div></div><div class="acts"><button class="btn huge wide" data-a="songStop">누가 외쳤다. 멈추기</button></div>`;
+  if(G.phase==='paused') return h+`<div class="stage"><div class="who">디제이 ${dj}</div><div class="mid" style="margin:14px 0">맞힌 사람이 있나요?</div></div><div class="acts"><button class="btn line huge" data-a="songMore">10초 더 듣기</button><button class="btn huge" data-a="songAns">정답 보기</button></div>`;
+  return h+sw(`<div class="stage"><div class="who">정답</div><div class="big">${esc(it[0])}</div><div><span class="hint">${esc(it[2])} · ${it[1]}년</span></div></div>${whoWon('songWin','누가 맞혔나요? 누르면 점수를 더하고 다음 곡으로 갑니다.')}`);
+};
+act.songPlay=()=>{setShow(false);G.msg='';G.phase='load';render();ytPlay(YTID[G.order[G.k]])};
+act.songSkip=()=>{ytStop();G.k++;G.phase='ready';render()};
+act.songStop=()=>{try{ytP.pauseVideo()}catch(e){}G.phase='paused';render()};
+act.songMore=()=>{try{ytP.playVideo()}catch(e){}G.phase='play';render();listen(10)};
+act.songAns=()=>{ytStop();G.phase='a';sfx.go();render()};
+act.songWin=d=>{if(+d.t>=0){addScore(+d.t,G.k%5===4?2:1);sfx.ok()}G.played=true;G.k++;G.dj=(G.dj+1)%S.players.length;G.phase='ready';render()};
+
+/* ---------- 몸으로 말해요 · 이마 퀴즈 ---------- */
+let tiltOn=false, armed=false;
+function onTilt(e){if(V!=='act'||G.phase!=='play'||G.mode!=='head'||e.beta==null||e.gamma==null)return;
+  const r=Math.PI/180,n=Math.cos(e.beta*r)*Math.cos(e.gamma*r);   /* 화면이 하늘을 보면 +1, 바닥을 보면 -1 */
+  if(Math.abs(n)<.3){armed=true;return}
+  if(!armed||G.lock)return;
+  if(n<-.6){armed=false;act.actHit({ok:'1'})}else if(n>.6){armed=false;act.actHit({ok:'0'})}}
+async function tiltAsk(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function'){await D.requestPermission()}}catch(e){}
+  if(!tiltOn){window.addEventListener('deviceorientation',onTilt);tiltOn=true}}
+begin.act=()=>{G.phase='pick';G.team=0;G.cat='전체';G.mode='body'};
+view.act=()=>{
+  if(G.phase==='intro') return introHTML('act');
+  const h=head('act');
+  if(!S.teams&&!G.prac) return h+needTeams();
+  const t=S.teams?S.teams[G.team]:{name:'연습',c:''}, sec=G.prac?20:60;
+  if(G.phase==='pick') return h+sw(`<div class="card"><div class="lab" style="margin-top:0">방식</div><div class="opts"><button class="opt" data-a="actMode" data-m="body" aria-pressed="${G.mode==='body'}">몸으로 말해요</button><button class="opt" data-a="actMode" data-m="head" aria-pressed="${G.mode==='head'}">이마 퀴즈</button></div>
+    <p class="note">${G.mode==='body'?'연기자 한 명이 폰을 들고 화면을 봅니다. 팀원이 맞히면 연기자가 ‘정답’을 누릅니다.':'맞히는 한 명이 폰을 가로로 이마에 댑니다. 맞히면 고개를 숙이고, 모르면 뒤로 젖힙니다. 기울기가 안 먹으면 화면 오른쪽이 정답, 왼쪽이 넘기기입니다.'}</p>
+    ${S.teams&&!G.prac?`<div class="lab">도전할 팀</div>${teamOpts(G.team,'actTeam')}`:''}
+    <div class="lab">주제</div><div class="opts">${['전체',...Object.keys(ACTSETS)].map(c=>`<button class="opt" data-a="actCat" data-c="${c}" aria-pressed="${G.cat===c}">${c}</button>`).join('')}</div>
+    <div class="acts"><button class="btn huge wide" data-a="actStart">${G.prac?'연습 20초 시작':`${t.name} 팀 60초 시작`}</button></div></div>`);
+  if(G.phase==='cd') return h+sw(`<div class="stage ${t.c}"><div class="who">폰을 가로로 이마에 대세요</div><div class="big" id="cn">3</div></div>`);
+  if(G.phase==='play'){const f=G.flash==='ok'?'fok':G.flash==='no'?'fno':'';
+    return h+sw(`<div class="timer"><b id="tm">${G.left}</b><div class="bar"><i id="tb" style="width:${G.left/sec*100}%"></i></div></div>
+    <div class="stage ${t.c} ${f}"><div class="who">${G.prac?'연습':t.name+' 팀'} · 정답 ${G.ok}개</div><div class="big">${G.flash==='ok'?'정답':G.flash==='no'?'넘기기':esc(G.deck[G.i%G.deck.length])}</div></div>
+    <div class="acts"><button class="btn line huge" data-a="actHit" data-ok="0">넘기기</button><button class="btn yes huge" data-a="actHit" data-ok="1">정답</button></div>`)}
+  return h+sw(`<div class="stage ${t.c}"><div class="who">${G.prac?'연습':t.name+' 팀'} · 시간 끝</div><div class="big">${G.ok}개</div><p class="note">넘긴 문제 ${G.pass}개</p></div>
+    <div class="acts">${G.prac?`<button class="btn wide" data-a="actPracEnd">연습 끝내기</button>`:`<button class="btn" data-a="actAdd">${t.name} 팀에 ${G.ok*(S.dbl?2:1)}점 더하고 다음 팀</button><button class="btn line" data-a="actSkip">점수 없이 다음 팀</button>`}</div>`);
+};
+act.actMode=d=>{G.mode=d.m;render()};
+act.actTeam=d=>{G.team=+d.t;render()};
+act.actCat=d=>{G.cat=d.c;render()};
+act.actStart=async()=>{const words=G.cat==='전체'?Object.values(ACTSETS).flat():ACTSETS[G.cat];
+  G.deck=shuffle(words);G.i=0;G.ok=0;G.pass=0;G.flash=null;G.lock=false;
+  if(G.mode==='head'){const my=++tok;setShow(true);G.phase='cd';render();await tiltAsk();if(my!==tok)return;
+    const seq=['3','2','1'];let k=0;const step=()=>{if(my!==tok)return;if(k<3){const e=document.getElementById('cn');if(e)e.textContent=seq[k];sfx.cnt();k++;setTimeout(step,800)}else actRun()};step()}
+  else actRun()};
+function actRun(){const sec=G.prac?20:60;G.left=sec;G.phase='play';armed=false;sfx.go();render();
+  const my=++tok,end=Date.now()+sec*1000;let lastS=sec;
+  const iv=setInterval(()=>{if(my!==tok){clearInterval(iv);return}
+    G.left=Math.max(0,Math.ceil((end-Date.now())/1000));
+    const e=document.getElementById('tm'),b=document.getElementById('tb');if(e)e.textContent=G.left;if(b)b.style.width=(G.left/sec*100)+'%';
+    if(G.left!==lastS){lastS=G.left;if(G.left<=5&&G.left>0)sfx.tick()}
+    if(G.left<=0){clearInterval(iv);G.phase='done';G.flash=null;sfx.end();setShow(false);render()}},200)}
+act.actHit=d=>{if(G.phase!=='play'||G.lock)return;const ok=d.ok==='1';if(ok){G.ok++;sfx.ok()}else{G.pass++;sfx.no()}
+  G.flash=ok?'ok':'no';G.lock=true;render();const my=tok;
+  setTimeout(()=>{if(my!==tok||G.phase!=='play')return;G.flash=null;G.lock=false;G.i++;render()},G.mode==='head'?700:350)};
+act.actAdd=()=>{if(G.ok>0)addScore(G.team,G.ok);G.played=true;act.actSkip()};
+act.actSkip=()=>{G.played=true;G.team=(G.team+1)%S.teams.length;G.phase='pick';render()};
+act.actPracEnd=()=>backToIntro('연습 끝. 이제 진짜로 해 보세요.');
+
+/* ---------- 라이어 ---------- */
+begin.liar=()=>{G.phase='pick';G.cat='음식'};
+view.liar=()=>{
+  if(G.phase==='intro') return introHTML('liar');
+  const h=head('liar');
+  if(G.phase==='pick') return h+`<div class="card"><div class="lab" style="margin-top:0">주제</div><div class="opts">${Object.keys(LIARSETS).map(c=>`<button class="opt" data-a="liarCat" data-c="${c}" aria-pressed="${G.cat===c}">${c}</button>`).join('')}</div>
+    <div class="acts"><button class="btn wide huge" data-a="liarStart">${G.cat} 주제로 시작</button></div></div>`;
+  const p=G.order[G.k];
+  if(G.phase==='pass') return h+`<div class="stage"><div class="who">${G.k+1} / ${G.order.length}</div><div class="mid" style="margin:16px 0">${pname(p)} 님에게<br>폰을 넘기세요</div><p class="note">다른 사람은 화면을 보지 마세요.</p></div><div class="acts"><button class="btn huge wide" data-a="liarShow">${pname(p)} 본인입니다. 제시어 보기</button></div>`;
+  if(G.phase==='show') return h+`<div class="stage"><div class="who">${pname(p)} 님 · 주제 ${G.cat}</div>${p===G.liar?`<div class="big">라이어</div><p class="note">제시어를 모릅니다. 다른 사람 설명을 듣고 아는 척하세요.</p>`:`<div class="big">${esc(G.word)}</div><p class="note">라이어가 눈치채지 못하게 애매하게 설명하세요.</p>`}</div><div class="acts"><button class="btn huge wide" data-a="liarHide">확인했습니다. 화면 가리기</button></div>`;
+  if(G.phase==='talk') return h+`<div class="stage"><div class="who">주제 ${G.cat}</div><div class="mid" style="margin:16px 0">${pname(G.first)} 님부터<br>시계 방향으로 한 마디씩</div><p class="note">두 바퀴를 돌고, 셋에 동시에 라이어를 손가락으로 가리키세요.</p></div><div class="acts"><button class="btn huge wide" data-a="liarReveal">지목 끝. 라이어 공개</button></div>`;
+  const lt=teamOf(G.liar);
+  return h+`<div class="stage"><div class="who">라이어는</div><div class="big">${pname(G.liar)}</div><div><span class="hint">제시어 · ${esc(G.word)}</span></div><p class="note">못 잡았으면 라이어 승. 잡혔어도 라이어가 제시어를 맞히면 라이어 승.</p></div>
+    ${S.teams&&!G.paid?`<div class="lab">누가 이겼나요?</div><div class="acts"><button class="btn" data-a="liarPay" data-w="1">라이어 승 · ${S.teams[lt].name} 팀 +2점</button><button class="btn line" data-a="liarPay" data-w="0">라이어 패 · 다른 팀 +1점씩</button></div>`:''}
+    <div class="acts"><button class="btn ${S.teams&&!G.paid?'line':''}" data-a="liarAgain">한 판 더</button><button class="btn line" data-a="go" data-v="home">게임 목록</button></div>`;
+};
+act.liarCat=d=>{G.cat=d.c;render()};
+act.liarStart=()=>{const idx=S.players.map((_,i)=>i);G.word=pick(LIARSETS[G.cat]);G.liar=pick(idx);G.order=idx;G.k=0;G.first=pick(idx);G.paid=false;G.phase='pass';render()};
+act.liarShow=()=>{G.phase='show';render()};
+act.liarHide=()=>{G.k++;G.phase=G.k>=G.order.length?'talk':'pass';render()};
+act.liarReveal=()=>{G.phase='reveal';G.played=true;sfx.fan();render()};
+act.liarPay=d=>{const lt=teamOf(G.liar);if(d.w==='1')addScore(lt,2);else{S.teams.forEach((_,i)=>{if(i!==lt)addScore(i,1)});U=null}G.paid=true;sfx.ok();render()};
+act.liarAgain=()=>{const c=G.cat;G={phase:'pick',cat:c,played:true};render()};
+
+/* ---------- 시상식 ---------- */
+begin.award=()=>{G.votes=AWARDS.map(()=>S.players.map(()=>0));G.v=0;G.a=0;G.phase='pass'};
+view.award=()=>{
+  if(G.phase==='intro') return introHTML('award');
+  const h=head('award');
+  if(G.phase==='pass') return h+`<div class="stage"><div class="who">투표 ${G.v+1} / ${S.players.length}</div><div class="mid" style="margin:16px 0">${pname(G.v)} 님에게<br>폰을 넘기세요</div></div><div class="acts"><button class="btn huge wide" data-a="awVoteGo">${pname(G.v)} 본인입니다. 투표하기</button></div>`;
+  if(G.phase==='vote'){const a=AWARDS[G.a];return h+`<div class="stage"><div class="who">${pname(G.v)} 님의 투표 · ${G.a+1} / ${AWARDS.length}</div><div class="mid" style="margin:12px 0 6px">${a[0]}</div><p class="note" style="margin:0 0 14px">${a[1]}</p>
+    <div class="opts" style="justify-content:center">${S.players.map((_,i)=>i===G.v?'':`<button class="opt" data-a="awPick" data-p="${i}">${pname(i)}</button>`).join('')}</div></div>`}
+  const a=AWARDS[G.r],row=G.votes[G.r],max=Math.max(...row),win=row.map((c,i)=>c===max?i:-1).filter(i=>i>=0);
+  return h+`<div class="stage"><div class="who">${G.r+1}번째 상 · ${a[0]}</div><div class="big">${win.map(pname).join(' · ')}</div><p class="note">${a[1]}</p>
+    <div class="tally">${row.map((c,i)=>`<div class="${c===max?'top1':''}"><span>${pname(i)}</span><i style="width:${c/S.players.length*100}%"></i><span>${c}</span></div>`).join('')}</div></div>
+    <div class="acts">${G.r<AWARDS.length-1?`<button class="btn huge wide" data-a="awNext">다음 상 발표</button>`:`<button class="btn wide" data-a="go" data-v="end">최종 결과 보기</button>`}</div>`;
+};
+act.awVoteGo=()=>{G.phase='vote';G.a=0;render()};
+act.awPick=d=>{G.votes[G.a][+d.p]++;G.a++;if(G.a>=AWARDS.length){G.v++;if(G.v>=S.players.length){G.phase='result';G.r=0;G.played=true;sfx.fan()}else G.phase='pass'}render()};
+act.awNext=()=>{G.r++;sfx.fan();render();window.scrollTo(0,0)};
+
+/* ---------- 최종 결과와 벌칙 ---------- */
+init.end=()=>{G.cur=-1;G.final=-1;G.spin=false;G.played=!!S.teams;if(S.teams)sfx.fan()};
+view.end=()=>{
+  const h=head('end');
+  if(!S.teams) return h+needTeams();
+  const ord=S.teams.map((t,i)=>({t,s:S.scores[i]})).sort((a,b)=>b.s-a.s), min=ord[ord.length-1].s, max=ord[0].s;
+  const losers=ord.filter(o=>o.s===min).map(o=>o.t.name+' 팀').join(', ');
+  return h+`<div class="stage"><div class="who">${max===min?'동점':'우승'}</div><div class="big">${max===min?'무승부':ord.filter(o=>o.s===max).map(o=>o.t.name).join(' · ')+' 팀'}</div>
+    <div class="rank">${ord.map(o=>`<div class="${o.t.c}"><b>${ord.filter(x=>x.s>o.s).length+1}위</b><span>${o.t.name} 팀 · ${o.t.members.map(pname).join(', ')}</span><span class="num">${o.s}</span></div>`).join('')}</div></div>
+  <div class="sec"><h2>벌칙 룰렛</h2><small>${max===min?'동점이면 가위바위보로':losers+' 차례'}</small></div>
+  <div class="pens">${PENS.map((p,i)=>`<div class="pen ${i===G.cur?'on':''}">${p}</div>`).join('')}</div>
+  ${G.final>=0?`<div class="stage" style="margin-top:14px"><div class="who">당첨</div><div class="mid" style="margin-top:8px">${PENS[G.final]}</div><p class="note">마음에 안 들면 딱 한 번 다시 돌릴 수 있습니다.</p></div>`:''}
+  <div class="acts"><button class="btn huge wide" data-a="spin" ${G.spin?'disabled':''}>${G.spin?'도는 중':G.final>=0?'한 번 더 돌리기':'룰렛 돌리기'}</button></div>`;
+};
+act.spin=()=>{if(G.spin)return;const n=PENS.length;G.final=-1;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){G.cur=G.final=Math.floor(Math.random()*n);sfx.fan();render();return}
+  G.spin=true;let left=n*2+Math.floor(Math.random()*n),delay=60;const my=tok;
+  const step=()=>{if(my!==tok)return;G.cur=(G.cur+1+n)%n;left--;sfx.tick();if(left<=0){G.spin=false;G.final=G.cur;sfx.fan();buzz(300);render();return}render();delay*=1.09;setTimeout(step,delay)};step()};
+
+/* ---------- 그리기와 입력 ---------- */
+let toastT=0;
+function render(){app.innerHTML=scoreHTML()+(view[V]||view.home)()+toastHTML();
+  clearTimeout(toastT);if(U)toastT=setTimeout(()=>{const t=document.querySelector('.toast');if(t)t.remove()},6100)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=act[el.dataset.a];if(f)f(el.dataset)});
+document.addEventListener('input',e=>{const el=e.target;if(el.matches&&el.matches('.prow input')){S.players[+el.dataset.i].n=el.value;save()}});
+(function(){let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(saved&&Array.isArray(saved.players)&&saved.players.length===6)S=Object.assign(S,saved);
+  render()})();
+</script>
+</body>
+</html>
