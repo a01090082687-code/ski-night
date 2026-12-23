@@ -199,10 +199,10 @@ const GAMES=[
  {id:'end',lv:2,t:'최종 결과와 벌칙',d:'순위 발표, 꼴찌 팀은 벌칙 룰렛',m:'5분'}
 ];
 const INTRO={
- tele:{phone:'폰은 상대 팀이 들고 판정합니다',steps:['도전 팀이 화면의 질문을 봅니다. 서로 상의하면 안 됩니다','셋을 세면 동시에 답을 외칩니다. 둘 중 하나를 고르는 문제는 손을 듭니다','답이 같으면 점수. 한 팀이 다섯 문제씩 합니다'],prac:true},
+ tele:{phone:'폰은 상대 팀이 들고 판정합니다',steps:['도전 팀이 화면의 질문을 봅니다. 서로 상의하면 안 됩니다','3, 2, 1 다음 ‘지금!’이 뜨면 동시에 답을 외칩니다. 둘 중 하나를 고르는 문제는 손을 듭니다','답이 같으면 점수. 한 팀이 다섯 문제씩 합니다'],prac:true},
  liar:{phone:'폰을 한 명씩 돌려 봅니다',sub:'TV에 화면을 띄우고 있다면 이 게임 동안은 꺼 주세요',steps:['한 명씩 폰을 받아 제시어를 봅니다. 딱 한 명에게는 ‘라이어’라고만 나옵니다','돌아가며 제시어를 한 마디씩 설명합니다. 라이어는 아는 척합니다','두 바퀴 뒤 셋에 라이어를 지목합니다. 잡혀도 라이어가 제시어를 맞히면 라이어 승'],prac:false},
  cho:{phone:'폰은 모두 보이게 세워 두거나 TV에 띄웁니다',sub:'‘가로 전체 화면’을 누르면 글자가 크게 나옵니다',steps:['화면에 초성이 뜹니다. 예를 들어 ㄸㅂㅇ은 떡볶이','아는 사람이 먼저 외칩니다. 틀리면 그 팀은 그 문제에서 빠집니다','‘정답 보기’를 누르고 맞힌 팀을 누르면 1점. 다섯 번째마다 황금 문제는 2점'],prac:true},
- song:{phone:'곡마다 디제이 한 명이 폰을 잡습니다',sub:'디제이는 화면에서 제목을 볼 수 있어 그 곡은 맞히지 않습니다',steps:['디제이가 ‘노래 틀기’를 누르고 폰을 바로 엎어 놓습니다','노래가 15초 나옵니다. 제목을 먼저 외친 사람이 맞힙니다','디제이가 폰을 뒤집어 정답을 확인하고 맞힌 팀을 누릅니다. 다음 곡은 옆 사람이 디제이'],prac:false},
+ song:{phone:'곡마다 디제이 한 명이 폰을 잡습니다',sub:'디제이는 화면에서 제목을 볼 수 있어 그 곡은 맞히지 않습니다',steps:['디제이가 ‘노래 틀기’를 누르고, 소리가 나오면 바로 폰을 엎어 놓습니다','노래가 15초 나옵니다. 제목을 먼저 외친 사람이 맞힙니다','디제이가 폰을 뒤집어 정답을 확인하고 맞힌 팀을 누릅니다. 다음 곡은 옆 사람이 디제이'],prac:false},
  act:{phone:'몸으로 말해요는 연기자가, 이마 퀴즈는 맞히는 사람이 폰을 듭니다',steps:['몸으로 말해요: 연기자만 화면을 보고 말 없이 몸으로 설명합니다. 맞히면 연기자가 ‘정답’을 누릅니다','이마 퀴즈: 맞히는 사람이 폰을 가로로 이마에 대고, 팀원들이 말로 설명합니다. 제시어를 그대로 말하면 반칙','이마 퀴즈는 맞히면 고개를 숙이고, 모르면 뒤로 젖힙니다. 60초 동안 맞힌 개수가 점수'],prac:true},
  award:{phone:'폰을 한 명씩 돌려 몰래 투표합니다',sub:'TV에 화면을 띄우고 있다면 투표 동안은 꺼 주세요',steps:['한 명씩 폰을 받아 상 여섯 개의 주인공을 고릅니다','자기 자신은 뽑을 수 없습니다','다 끝나면 상을 하나씩 발표합니다'],prac:false}
 };
@@ -271,9 +271,9 @@ const teamOpts=(sel,a)=>`<div class="opts">${S.teams.map((t,i)=>`<button class="
 const needTeams=()=>`<div class="card"><p style="margin:0 0 12px">이 게임은 팀 대항입니다. 먼저 팀을 뽑아 주세요.</p><button class="btn wide" data-a="go" data-v="home">팀 뽑으러 가기</button></div>`;
 const whoWon=(a,label)=>S.teams?`<div class="lab">${label||'누가 맞혔나요? 누르면 점수를 더하고 다음으로 갑니다.'}</div><div class="opts">${S.teams.map((t,i)=>`<button class="opt t ${t.c}" data-a="${a}" data-t="${i}">${t.name} 팀</button>`).join('')}<button class="opt" data-a="${a}" data-t="-1">아무도 못 맞힘</button></div>`:`<div class="acts"><button class="btn wide" data-a="${a}" data-t="-1">다음 문제</button></div>`;
 function introHTML(id){const I=INTRO[id];
-  return head(id)+`<div class="card"><div class="phone">${I.phone}${I.sub?`<span>${I.sub}</span>`:''}</div><ol class="steps">${I.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+  return head(id)+sw(`<div class="card"><div class="phone">${I.phone}${I.sub?`<span>${I.sub}</span>`:''}</div><ol class="steps">${I.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
   ${G.note?`<p class="note"><b>${G.note}</b></p>`:''}
-  <div class="acts">${I.prac?`<button class="btn line" data-a="begin" data-p="1">점수 없이 연습 한 번</button>`:''}<button class="btn" data-a="begin" data-p="0">시작</button></div></div>`}
+  <div class="acts">${I.prac?`<button class="btn line" data-a="begin" data-p="1">점수 없이 연습 한 번</button>`:''}<button class="btn" data-a="begin" data-p="0">시작</button></div></div>`)}
 
 const view={}, init={}, act={}, begin={};
 ['tele','liar','cho','song','act','award'].forEach(id=>{init[id]=()=>{G.phase='intro'}});
@@ -295,10 +295,10 @@ view.home=()=>{
     <div class="rows">${S.players.map((p,i)=>`<div class="prow"><input id="p${i}" data-i="${i}" maxlength="8" placeholder="${i+1}번 이름" value="${esc(p.n)}" aria-label="${i+1}번 참가자 이름"><div class="seg"><button data-a="g" data-i="${i}" data-g="M" aria-pressed="${p.g==='M'}">남</button><button data-a="g" data-i="${i}" data-g="F" aria-pressed="${p.g==='F'}">여</button></div></div>`).join('')}</div>
     <div class="lab">팀 나누기</div>
     <div class="opts"><button class="opt" data-a="tc" data-n="2" aria-pressed="${S.teamCount===2}">3명씩 두 팀</button><button class="opt" data-a="tc" data-n="3" aria-pressed="${S.teamCount===3}">2명씩 세 팀</button></div>
-    <div class="acts"><button class="btn wide huge" data-a="draw">남녀 섞어서 팀 뽑기</button></div>
+    ${G.cf?'<p class="note"><b>팀을 새로 뽑으면 점수와 완료 표시가 지워집니다. 한 번 더 누르면 뽑습니다.</b></p>':''}<div class="acts"><button class="btn wide huge" data-a="draw">남녀 섞어서 팀 뽑기</button>${S.teams?'<button class="btn line wide" data-a="keep">이름만 저장하고 팀은 그대로</button>':''}</div>
   </div>`:`<div class="card">
     <div class="teams">${S.teams.map((t,i)=>`<div class="team ${t.c}"><b>${t.name} 팀</b><br>${members(i)}</div>`).join('')}</div>
-    <div class="acts"><button class="btn line" data-a="draw">팀 다시 뽑기</button><button class="btn line" data-a="edit">이름 고치기</button></div>
+    ${G.cf?'<p class="note"><b>팀을 새로 뽑으면 점수와 완료 표시가 지워집니다. 한 번 더 누르면 뽑습니다.</b></p>':''}<div class="acts"><button class="btn line" data-a="draw">팀 다시 뽑기</button><button class="btn line" data-a="edit">이름 고치기</button></div>
   </div>`}
   <div class="sec"><h2>게임</h2><small>빨간 테두리가 다음 차례</small></div>
   <p class="legend"><span>${mk(1)} 앉아서</span><span>${mk(2)} 조금 시끄럽게</span><span>${mk(3)} 일어나서</span></p>
@@ -309,7 +309,8 @@ view.home=()=>{
 };
 act.g=d=>{S.players[+d.i].g=d.g;save();render()};
 act.tc=d=>{S.teamCount=+d.n;save();render()};
-act.draw=()=>{drawTeams();sfx.fan();render()};
+act.draw=()=>{if(S.teams&&(S.scores.some(x=>x)||Object.keys(S.done).length)&&!G.cf){G.cf=true;render();return}drawTeams();G.cf=false;sfx.fan();render()};
+act.keep=()=>{S.edit=false;save();render()};
 act.edit=()=>{S.edit=true;render()};
 act.zero=()=>{S.scores=S.teams.map(()=>0);S.done={};S.dbl=false;U=null;save();render()};
 act.dbl=()=>{S.dbl=!S.dbl;save();if(S.dbl)sfx.fan();render()};
@@ -333,9 +334,9 @@ view.tele=()=>{
   const body=q.ab?`<div class="mid" style="margin-top:12px">${esc(q.ab[0])}</div><div class="vs">왼손 VS 오른손</div><div class="mid">${esc(q.ab[1])}</div>`:`<div class="mid" style="margin:16px 0">${esc(q.q)}</div>`;
   return h+sw(`<div class="stage ${t.c}"><div class="who">${G.prac?'연습 문제':`${t.name} 팀 · ${members(G.team)} · ${G.round} / ${G.max}`}</div>
     ${G.phase==='count'?`<div class="big" id="cn">3</div>`:body}
-    ${G.phase==='q'?`<p class="note">${q.ab?'말하지 말고 속으로 고르세요. 셋에 앞쪽이면 왼손, 뒤쪽이면 오른손.':'말하지 말고 속으로 답을 정하세요. 셋에 동시에 외칩니다.'}</p>`:''}
+    ${G.phase==='q'?`<p class="note">${q.ab?'말하지 말고 속으로 고르세요. ‘지금!’이 뜨면 위쪽이면 왼손, 아래쪽이면 오른손.':'말하지 말고 속으로 답을 정하세요. ‘지금!’이 뜨면 동시에 외칩니다.'}</p>`:''}
   </div>
-  <div class="acts">${G.phase==='q'?`<button class="btn huge wide" data-a="teleCount">셋 세기 시작</button>`:''}
+  <div class="acts">${G.phase==='q'?`<button class="btn huge wide" data-a="teleCount">3, 2, 1 세기 시작</button>`:''}
   ${G.phase==='judge'?(three?`<button class="btn yes" data-a="teleJudge" data-n="2">셋 다 같다 +2점</button><button class="btn" data-a="teleJudge" data-n="1">둘만 같다 +1점</button><button class="btn line" data-a="teleJudge" data-n="0">다 다르다</button>`:`<button class="btn yes huge" data-a="teleJudge" data-n="1">통했다 +1점</button><button class="btn line huge" data-a="teleJudge" data-n="0">안 통했다</button>`):''}</div>`);
 };
 act.teleTeam=d=>{G.team=+d.t;render()};
@@ -371,7 +372,7 @@ act.choWin=d=>{if(G.prac)return backToIntro('연습 끝. 이제 진짜로 해 �
 /* ---------- 노래 듣고 맞히기 (유튜브 플레이어) ---------- */
 let ytP=null, ytApi=false, ytAsk=false, ytMade=false;
 window.onYouTubeIframeAPIReady=()=>{ytApi=true;if(V==='song')render()};
-function ytLoad(){if(ytAsk)return;ytAsk=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{G.ytErr=true;if(V==='song')render()};document.head.appendChild(s)}
+function ytLoad(){if(ytAsk)return;ytAsk=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytAsk=false;s.remove();G.ytErr=true;if(V==='song')render()};document.head.appendChild(s)}
 function ytBox(on){const b=document.getElementById('ytbox');if(b)b.hidden=!on}
 function ytStop(){try{ytP&&ytP.pauseVideo&&ytP.pauseVideo()}catch(e){}ytBox(false)}
 function ytPlay(id){ytBox(true);
@@ -380,7 +381,8 @@ function ytPlay(id){ytBox(true);
     onReady:e=>{try{e.target.playVideo()}catch(x){}},
     onStateChange:e=>{if(V!=='song')return;if(e.data===1&&G.phase==='load'){G.phase='play';listen(LISTEN);render()}},
     onError:()=>{if(V==='song'&&(G.phase==='load'||G.phase==='play')){G.skip=(G.skip||0)+1;G.k++;G.phase='ready';G.msg='이 곡은 재생이 막혀 있어 다음 곡으로 넘어갔습니다.';ytStop();render()}}}})}}
-function listen(sec){G.left=sec;const my=tok;const iv=setInterval(()=>{if(my!==tok||G.phase!=='play'){clearInterval(iv);return}
+let lt=0;
+function listen(sec){G.left=sec;const my=tok,me=++lt;const iv=setInterval(()=>{if(my!==tok||me!==lt||G.phase!=='play'){clearInterval(iv);return}
   G.left--;const e=document.getElementById('tm');if(e)e.textContent=G.left;if(G.left<=3&&G.left>0)sfx.tick();
   if(G.left<=0){clearInterval(iv);try{ytP.pauseVideo()}catch(x){}G.phase='paused';render()}},1000)}
 begin.song=()=>{G.order=shuffle(SONGS.map((_,i)=>i).filter(i=>YTID[i]));G.k=0;G.dj=Math.floor(Math.random()*S.players.length);G.phase='ready';ytLoad()};
@@ -391,16 +393,16 @@ view.song=()=>{
   if(G.k>=G.order.length) return h+`<div class="card"><p style="margin:0 0 12px">준비한 ${G.order.length}곡을 모두 들었습니다.</p><button class="btn wide" data-a="go" data-v="home">게임 목록</button></div>`;
   const it=SONGS[G.order[G.k]], dj=pname(G.dj);
   if(G.phase==='ready') return h+sw(`<div class="stage"><div class="who">${G.k+1}번째 곡${G.k%5===4?' · 황금 문제 2점':''} · 디제이 ${dj}</div><div class="mid" style="margin:14px 0">${dj} 님이 폰을 잡으세요</div>
-    <p class="note">${G.msg?G.msg+' ':''}‘노래 틀기’를 누르고 바로 폰을 엎어 놓습니다. 디제이는 이번 곡을 맞히지 않습니다.</p></div>
+    <p class="note">${G.msg?G.msg+' ':''}‘노래 틀기’를 누르고, 소리가 나오면 바로 폰을 엎어 놓습니다. 디제이는 이번 곡을 맞히지 않습니다.</p></div>
     <div class="acts"><button class="btn huge wide" data-a="songPlay" ${ytApi?'':'disabled'}>${ytApi?'노래 틀기':'유튜브 불러오는 중'}</button></div>`);
-  if(G.phase==='load') return h+`<div class="stage"><div class="who">디제이 ${dj}</div><div class="mid" style="margin:14px 0">폰을 엎어 놓으세요</div><p class="note">몇 초 안에 소리가 안 나면 아래 영상의 재생 버튼을 직접 눌러 주세요.</p></div><div class="acts"><button class="btn line" data-a="songSkip">다른 곡으로</button></div>`;
+  if(G.phase==='load') return h+`<div class="stage"><div class="who">디제이 ${dj}</div><div class="mid" style="margin:14px 0">소리가 나면<br>폰을 엎어 놓으세요</div><p class="note">몇 초 안에 소리가 안 나면 아래 영상의 재생 버튼을 직접 누른 뒤 엎어 놓으세요.</p></div><div class="acts"><button class="btn line" data-a="songSkip">다른 곡으로</button></div>`;
   if(G.phase==='play') return h+`<div class="timer"><b id="tm">${G.left}</b><div class="lab" style="margin:0">초 남음 · 폰은 엎어 둔 채로</div></div><div class="acts"><button class="btn huge wide" data-a="songStop">누가 외쳤다. 멈추기</button></div>`;
   if(G.phase==='paused') return h+`<div class="stage"><div class="who">디제이 ${dj}</div><div class="mid" style="margin:14px 0">맞힌 사람이 있나요?</div></div><div class="acts"><button class="btn line huge" data-a="songMore">10초 더 듣기</button><button class="btn huge" data-a="songAns">정답 보기</button></div>`;
   return h+sw(`<div class="stage"><div class="who">정답</div><div class="big">${esc(it[0])}</div><div><span class="hint">${esc(it[2])} · ${it[1]}년</span></div></div>${whoWon('songWin','누가 맞혔나요? 누르면 점수를 더하고 다음 곡으로 갑니다.')}`);
 };
 act.songPlay=()=>{setShow(false);G.msg='';G.phase='load';render();ytPlay(YTID[G.order[G.k]])};
 act.songSkip=()=>{ytStop();G.k++;G.phase='ready';render()};
-act.songStop=()=>{try{ytP.pauseVideo()}catch(e){}G.phase='paused';render()};
+act.songStop=()=>{lt++;try{ytP.pauseVideo()}catch(e){}G.phase='paused';render()};
 act.songMore=()=>{try{ytP.playVideo()}catch(e){}G.phase='play';render();listen(10)};
 act.songAns=()=>{ytStop();G.phase='a';sfx.go();render()};
 act.songWin=d=>{if(+d.t>=0){addScore(+d.t,G.k%5===4?2:1);sfx.ok()}G.played=true;G.k++;G.dj=(G.dj+1)%S.players.length;G.phase='ready';render()};
@@ -412,7 +414,7 @@ function onTilt(e){if(V!=='act'||G.phase!=='play'||G.mode!=='head'||e.beta==null
   if(Math.abs(n)<.3){armed=true;return}
   if(!armed||G.lock)return;
   if(n<-.6){armed=false;act.actHit({ok:'1'})}else if(n>.6){armed=false;act.actHit({ok:'0'})}}
-async function tiltAsk(){try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function'){await D.requestPermission()}}catch(e){}
+async function tiltAsk(){G.tiltNo=false;try{const D=window.DeviceOrientationEvent;if(!D)G.tiltNo=true;else if(typeof D.requestPermission==='function'){const r=await D.requestPermission();if(r!=='granted')G.tiltNo=true}}catch(e){G.tiltNo=true}
   if(!tiltOn){window.addEventListener('deviceorientation',onTilt);tiltOn=true}}
 begin.act=()=>{G.phase='pick';G.team=0;G.cat='전체';G.mode='body'};
 view.act=()=>{
@@ -428,7 +430,7 @@ view.act=()=>{
   if(G.phase==='cd') return h+sw(`<div class="stage ${t.c}"><div class="who">폰을 가로로 이마에 대세요</div><div class="big" id="cn">3</div></div>`);
   if(G.phase==='play'){const f=G.flash==='ok'?'fok':G.flash==='no'?'fno':'';
     return h+sw(`<div class="timer"><b id="tm">${G.left}</b><div class="bar"><i id="tb" style="width:${G.left/sec*100}%"></i></div></div>
-    <div class="stage ${t.c} ${f}"><div class="who">${G.prac?'연습':t.name+' 팀'} · 정답 ${G.ok}개</div><div class="big">${G.flash==='ok'?'정답':G.flash==='no'?'넘기기':esc(G.deck[G.i%G.deck.length])}</div></div>
+    <div class="stage ${t.c} ${f}" ${G.mode==='head'?'data-a="actTap"':''}><div class="who">${G.prac?'연습':t.name+' 팀'} · 정답 ${G.ok}개${G.mode==='head'&&G.tiltNo?' · 기울기 꺼짐: 화면 왼쪽 넘기기, 오른쪽 정답':''}</div><div class="big">${G.flash==='ok'?'정답':G.flash==='no'?'넘기기':esc(G.deck[G.i%G.deck.length])}</div></div>
     <div class="acts"><button class="btn line huge" data-a="actHit" data-ok="0">넘기기</button><button class="btn yes huge" data-a="actHit" data-ok="1">정답</button></div>`)}
   return h+sw(`<div class="stage ${t.c}"><div class="who">${G.prac?'연습':t.name+' 팀'} · 시간 끝</div><div class="big">${G.ok}개</div><p class="note">넘긴 문제 ${G.pass}개</p></div>
     <div class="acts">${G.prac?`<button class="btn wide" data-a="actPracEnd">연습 끝내기</button>`:`<button class="btn" data-a="actAdd">${t.name} 팀에 ${G.ok*(S.dbl?2:1)}점 더하고 다음 팀</button><button class="btn line" data-a="actSkip">점수 없이 다음 팀</button>`}</div>`);
@@ -451,6 +453,7 @@ function actRun(){const sec=G.prac?20:60;G.left=sec;G.phase='play';armed=false;s
 act.actHit=d=>{if(G.phase!=='play'||G.lock)return;const ok=d.ok==='1';if(ok){G.ok++;sfx.ok()}else{G.pass++;sfx.no()}
   G.flash=ok?'ok':'no';G.lock=true;render();const my=tok;
   setTimeout(()=>{if(my!==tok||G.phase!=='play')return;G.flash=null;G.lock=false;G.i++;render()},G.mode==='head'?700:350)};
+act.actTap=(d,e)=>{if(!e)return;const rot=SHOW&&matchMedia('(orientation:portrait)').matches;const right=rot?e.clientY>innerHeight/2:e.clientX>innerWidth/2;act.actHit({ok:right?'1':'0'})};
 act.actAdd=()=>{if(G.ok>0)addScore(G.team,G.ok);G.played=true;act.actSkip()};
 act.actSkip=()=>{G.played=true;G.team=(G.team+1)%S.teams.length;G.phase='pick';render()};
 act.actPracEnd=()=>backToIntro('연습 끝. 이제 진짜로 해 보세요.');
@@ -467,15 +470,17 @@ view.liar=()=>{
   if(G.phase==='show') return h+`<div class="stage"><div class="who">${pname(p)} 님 · 주제 ${G.cat}</div>${p===G.liar?`<div class="big">라이어</div><p class="note">제시어를 모릅니다. 다른 사람 설명을 듣고 아는 척하세요.</p>`:`<div class="big">${esc(G.word)}</div><p class="note">라이어가 눈치채지 못하게 애매하게 설명하세요.</p>`}</div><div class="acts"><button class="btn huge wide" data-a="liarHide">확인했습니다. 화면 가리기</button></div>`;
   if(G.phase==='talk') return h+`<div class="stage"><div class="who">주제 ${G.cat}</div><div class="mid" style="margin:16px 0">${pname(G.first)} 님부터<br>시계 방향으로 한 마디씩</div><p class="note">두 바퀴를 돌고, 셋에 동시에 라이어를 손가락으로 가리키세요.</p></div><div class="acts"><button class="btn huge wide" data-a="liarReveal">지목 끝. 라이어 공개</button></div>`;
   const lt=teamOf(G.liar);
-  return h+`<div class="stage"><div class="who">라이어는</div><div class="big">${pname(G.liar)}</div><div><span class="hint">제시어 · ${esc(G.word)}</span></div><p class="note">못 잡았으면 라이어 승. 잡혔어도 라이어가 제시어를 맞히면 라이어 승.</p></div>
+  if(!G.wordOn) return h+`<div class="stage"><div class="who">라이어는</div><div class="big">${pname(G.liar)}</div><p class="note">못 잡았으면 라이어 승. 잡혔다면 마지막 기회: 라이어가 제시어를 한 번 말해 보세요. 맞히면 라이어 승.</p></div><div class="acts"><button class="btn huge wide" data-a="liarWord">제시어 공개</button></div>`;
+  return h+`<div class="stage"><div class="who">라이어 ${pname(G.liar)} · 제시어는</div><div class="big">${esc(G.word)}</div></div>
     ${S.teams&&!G.paid?`<div class="lab">누가 이겼나요?</div><div class="acts"><button class="btn" data-a="liarPay" data-w="1">라이어 승 · ${S.teams[lt].name} 팀 +2점</button><button class="btn line" data-a="liarPay" data-w="0">라이어 패 · 다른 팀 +1점씩</button></div>`:''}
     <div class="acts"><button class="btn ${S.teams&&!G.paid?'line':''}" data-a="liarAgain">한 판 더</button><button class="btn line" data-a="go" data-v="home">게임 목록</button></div>`;
 };
 act.liarCat=d=>{G.cat=d.c;render()};
-act.liarStart=()=>{const idx=S.players.map((_,i)=>i);G.word=pick(LIARSETS[G.cat]);G.liar=pick(idx);G.order=idx;G.k=0;G.first=pick(idx);G.paid=false;G.phase='pass';render()};
+act.liarStart=()=>{const idx=S.players.map((_,i)=>i);G.word=pick(LIARSETS[G.cat]);G.liar=pick(idx);G.order=idx;G.k=0;G.first=pick(idx);G.paid=false;G.wordOn=false;G.phase='pass';render()};
 act.liarShow=()=>{G.phase='show';render()};
 act.liarHide=()=>{G.k++;G.phase=G.k>=G.order.length?'talk':'pass';render()};
 act.liarReveal=()=>{G.phase='reveal';G.played=true;sfx.fan();render()};
+act.liarWord=()=>{G.wordOn=true;sfx.go();render()};
 act.liarPay=d=>{const lt=teamOf(G.liar);if(d.w==='1')addScore(lt,2);else{S.teams.forEach((_,i)=>{if(i!==lt)addScore(i,1)});U=null}G.paid=true;sfx.ok();render()};
 act.liarAgain=()=>{const c=G.cat;G={phase:'pick',cat:c,played:true};render()};
 
@@ -518,8 +523,9 @@ act.spin=()=>{if(G.spin)return;const n=PENS.length;G.final=-1;
 /* ---------- 그리기와 입력 ---------- */
 let toastT=0;
 function render(){app.innerHTML=scoreHTML()+(view[V]||view.home)()+toastHTML();
+  if(SHOW&&!app.querySelector('.sw'))setShow(false);
   clearTimeout(toastT);if(U)toastT=setTimeout(()=>{const t=document.querySelector('.toast');if(t)t.remove()},6100)}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=act[el.dataset.a];if(f)f(el.dataset)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=act[el.dataset.a];if(f)f(el.dataset,e)});
 document.addEventListener('input',e=>{const el=e.target;if(el.matches&&el.matches('.prow input')){S.players[+el.dataset.i].n=el.value;save()}});
 (function(){let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(saved&&Array.isArray(saved.players)&&saved.players.length===6)S=Object.assign(S,saved);
